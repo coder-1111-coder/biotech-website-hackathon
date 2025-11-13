@@ -1,0 +1,10 @@
+/* styles.css */
+body { box-sizing: border-box; }
+.gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.card-shadow { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+.nav-active { background: linear-gradient(135deg, #3b82f6, #1e40af); color: white; }
+.status-active { background-color: #10b981; }
+.status-pending { background-color: #f59e0b; }
+.status-archived { background-color: #6b7280; }
+.fade-in { animation: fadeIn 0.3s ease-in; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

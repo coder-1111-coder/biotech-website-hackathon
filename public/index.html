@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Biotech Lab Sample Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-full bg-gray-50">
+  <!-- Navigation (same structure) -->
+  <nav class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 flex items-center">
+            <svg class="h-8 w-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 7.172V5L8 4z"></path></svg>
+            <span id="lab-name" class="text-xl font-bold text-gray-900">SSRM Labs</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div id="portal-nav" class="hidden">
+            <div class="flex items-center space-x-4">
+              <div id="technician-nav" class="hidden flex items-center space-x-4">
+                <button onclick="showPage('tech-dashboard')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium">Dashboard</button>
+                <button onclick="showPage('tech-samples')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium">Samples</button>
+              </div>
+              <div id="admin-nav" class="hidden flex items-center space-x-4">
+                <button onclick="showPage('admin-dashboard')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium">Dashboard</button>
+                <button onclick="showPage('admin-samples')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium">Samples</button>
+                <button onclick="showPage('admin-logs')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium">Logs</button>
+              </div>
+              <button onclick="logout()" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-600">Logout</button>
+            </div>
+          </div>
+          <button id="login-nav-btn" onclick="showPage('login')" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-blue-600">Login</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <!-- Home -->
+    <div id="home-page" class="page-content">
+      <div class="text-center mb-12">
+        <h1 class="text-6xl font-bold text-gray-900 mb-6">Welcome to SSRM Labs</h1>
+        <p class="text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">Advanced Biotech Sample Management System</p>
+      </div>
+      <div class="max-w-4xl mx-auto mb-12">
+        <div class="bg-white rounded-lg p-8">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Professional Sample Management</h2>
+          <p class="text-gray-600 text-lg">Secure tracking and management of biological samples including blood, tissue, DNA, RNA, and plasma specimens with complete custody chain documentation.</p>
+        </div>
+      </div>
+      <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-8 text-center text-white">
+        <h2 class="text-2xl font-bold mb-4">Ready to Get Started?</h2>
+        <p class="text-lg mb-6">Access your laboratory dashboard and begin managing your samples with confidence.</p>
+        <div class="space-x-4"><button onclick="showPage('login')" class="px-6 py-3 bg-white text-blue-600 rounded-lg font-medium"> Login to System </button></div>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div id="login-page" class="page-content hidden">
+      <div class="min-h-full flex items-center justify-center py-12">
+        <div class="max-w-md w-full space-y-8">
+          <div class="bg-white rounded-lg p-8">
+            <div class="text-center mb-8">
+              <h2 class="text-3xl font-bold text-gray-900">SSRM Labs Login</h2>
+            </div>
+            <div class="mb-6">
+              <div class="flex rounded-lg bg-gray-100 p-1">
+                <button id="technician-tab" onclick="switchRole('technician')" class="flex-1 py-2 px-4 text-sm font-medium rounded-md bg-blue-600 text-white"> Technician Login </button>
+                <button id="admin-tab" onclick="switchRole('admin')" class="flex-1 py-2 px-4 text-sm font-medium rounded-md text-gray-700"> Admin Login </button>
+              </div>
+            </div>
+            <form id="login-form" class="space-y-6">
+              <div><label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                <input type="text" id="username" required class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Enter your username">
+              </div>
+              <div><label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <input type="password" id="password" required class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Enter your password">
+              </div>
+              <div id="role-indicator" class="text-center text-sm text-gray-600 bg-blue-50 py-2 px-4 rounded-md">
+                Logging in as: <span id="current-role" class="font-medium text-blue-600">Technician</span>
+              </div>
+              <button id="login-btn" type="submit" class="w-full py-3 px-4 bg-blue-600 text-white rounded-md font-medium"> <span id="login-btn-text">Login as Technician</span> </button>
+              <div class="text-center mt-4">
+                <p class="text-xs text-gray-500">Demo Mode - Authentication hits real API</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technician dashboard -->
+    <div id="tech-dashboard-page" class="page-content hidden">
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Technician Dashboard</h1>
+            <p id="welcome-message" class="text-gray-600">Welcome to your biotech sample management system</p>
+          </div>
+          <div class="bg-blue-100 px-4 py-2 rounded-lg"><span class="text-blue-800 font-medium">👨‍🔬 Technician Portal</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg p-6">
+          <div class="flex items-center">
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-500">Total Samples</p>
+              <p id="total-samples" class="text-2xl font-bold text-gray-900">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg p-6">
+          <div class="flex items-center">
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-500">Active Samples</p>
+              <p id="active-samples" class="text-2xl font-bold text-gray-900">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg p-6">
+          <div class="flex items-center">
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-500">Pending</p>
+              <p id="pending-samples" class="text-2xl font-bold text-gray-900">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg p-6">
+          <div class="flex items-center">
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-500">Experiments</p>
+              <p id="total-experiments" class="text-2xl font-bold text-gray-900">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">Recent Activity</h3>
+        </div>
+        <div class="p-6">
+          <div id="recent-activity" class="space-y-4">
+            <p class="text-gray-500 text-center py-8">No recent activity. Add samples to see updates here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technician samples -->
+    <div id="tech-samples-page" class="page-content hidden">
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">Sample Inventory</h1>
+            <p class="text-gray-600">View and search laboratory samples</p>
+          </div>
+          <div class="bg-blue-100 px-4 py-2 rounded-lg"><span class="text-blue-800 font-medium">👨‍🔬 Technician View</span></div>
+        </div>
+
+        <div class="bg-white rounded-lg p-6 mb-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="block text-sm font-medium text-gray-700 mb-2">Patient Name</label> <input type="text" id="tech-filter-patient" placeholder="Search by patient..." class="w-full px-3 py-2 border rounded-md"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-2">Experiment</label> <input type="text" id="tech-filter-experiment" placeholder="Search by experiment..." class="w-full px-3 py-2 border rounded-md"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-2">Sample Type</label> <select id="tech-filter-type" class="w-full px-3 py-2 border rounded-md"> <option value="">All Types</option> <option value="blood">Blood</option> <option value="tissue">Tissue</option> <option value="DNA">DNA</option> <option value="RNA">RNA</option> <option value="Plasma">Plasma</option> </select></div>
+          </div>
+          <div class="mt-4"><button onclick="applyTechFilters()" class="px-4 py-2 bg-blue-600 text-white rounded-md">Apply Filters</button> <button onclick="clearTechFilters()" class="ml-2 px-4 py-2 bg-gray-300">Clear</button></div>
+        </div>
+
+        <div class="bg-white rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sample ID</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Experiment</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Storage</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tech-samples-table-body" class="bg-white divide-y divide-gray-200">
+                <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No samples found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin dashboard & samples similar to tech views -->
+    <div id="admin-dashboard-page" class="page-content hidden">
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-3xl font-bold text-gray-900 mb-2">Administrator Dashboard</h1><p class="text-gray-600">Complete laboratory management and oversight</p></div>
+          <div class="bg-red-100 px-4 py-2 rounded-lg"><span class="text-red-800 font-medium">🔐 Admin Portal</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg p-6"><p class="text-sm text-gray-500">Total Samples</p><p id="admin-total-samples" class="text-2xl font-bold">0</p></div>
+        <div class="bg-white rounded-lg p-6"><p class="text-sm text-gray-500">Active Samples</p><p id="admin-active-samples" class="text-2xl font-bold">0</p></div>
+        <div class="bg-white rounded-lg p-6"><p class="text-sm text-gray-500">Pending</p><p id="admin-pending-samples" class="text-2xl font-bold">0</p></div>
+        <div class="bg-white rounded-lg p-6"><p class="text-sm text-gray-500">Experiments</p><p id="admin-total-experiments" class="text-2xl font-bold">0</p></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white rounded-lg p-6">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Sample</h3>
+          <form id="add-sample-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Sample ID</label><input id="sample-id" required class="w-full px-3 py-2 border rounded-md"></div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Patient Name</label><input id="patient-name" required class="w-full px-3 py-2 border rounded-md"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Sample Type</label>
+                <select id="sample-type" required class="w-full px-3 py-2 border rounded-md">
+                  <option value="">Select Type</option>
+                  <option value="blood">Blood</option>
+                  <option value="tissue">Tissue</option>
+                  <option value="DNA">DNA</option>
+                  <option value="RNA">RNA</option>
+                  <option value="Plasma">Plasma</option>
+                </select>
+              </div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Experiment Name</label><input id="experiment-name" required class="w-full px-3 py-2 border rounded-md"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Storage Location</label><input id="storage-location" required class="w-full px-3 py-2 border rounded-md"></div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-2">Handler</label><input id="handler" required class="w-full px-3 py-2 border rounded-md"></div>
+            </div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-2">Notes</label><textarea id="notes" rows="3" class="w-full px-3 py-2 border rounded-md"></textarea></div>
+            <button id="add-sample-btn" type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md">Add Sample</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-lg p-6">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Activity</h3>
+          <div id="admin-recent-activity" class="space-y-4"><p class="text-gray-500 text-center py-8">No recent activity. Add samples to see updates here.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin samples page (table) -->
+    <div id="admin-samples-page" class="page-content hidden">
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-3xl font-bold">Sample Management</h1><p class="text-gray-600">Full administrative control</p></div>
+          <div class="bg-red-100 px-4 py-2 rounded-lg"><span class="text-red-800 font-medium">🔐 Admin Control</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="block text-sm font-medium">Patient Name</label><input id="admin-filter-patient" placeholder="Search by patient..." class="w-full px-3 py-2 border rounded-md"></div>
+          <div><label class="block text-sm font-medium">Experiment</label><input id="admin-filter-experiment" placeholder="Search by experiment..." class="w-full px-3 py-2 border rounded-md"></div>
+          <div><label class="block text-sm font-medium">Sample Type</label><select id="admin-filter-type" class="w-full px-3 py-2 border rounded-md"><option value="">All Types</option><option value="blood">Blood</option><option value="tissue">Tissue</option><option value="DNA">DNA</option></select></div>
+        </div>
+        <div class="mt-4"><button onclick="applyAdminFilters()" class="px-4 py-2 bg-blue-600 text-white rounded-md">Apply Filters</button> <button onclick="clearAdminFilters()" class="ml-2 px-4 py-2 bg-gray-300">Clear</button></div>
+      </div>
+
+      <div class="bg-white rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sample ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Experiment</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Storage</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-samples-table-body" class="bg-white divide-y divide-gray-200">
+              <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No samples found. Add samples using the form above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sample details modal -->
+    <div id="sample-details-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+      <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-full overflow-y-auto">
+          <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-lg font-medium text-gray-900">Sample Details</h3>
+            <button onclick="closeSampleDetails()" class="text-gray-400 hover:text-gray-600">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+          <div id="sample-details-content" class="p-6"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 mt-12">
+    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+      <p id="footer-text" class="text-center text-sm text-gray-500">© 2024 BioLab Pro - Secure Sample Management System</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
